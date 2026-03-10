@@ -1,0 +1,424 @@
+<!doctype html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+  lang="en"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Purchase History</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+    <style>
+      /* Page Header */
+      .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2.5rem 0;
+        margin-bottom: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      
+      .page-header h1 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 2.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+      
+      .page-header p {
+        margin: 0.5rem 0 0 0;
+        opacity: 0.9;
+        font-size: 0.95rem;
+      }
+
+      /* User Info Card */
+      .user-info-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 2rem;
+        border-left: 4px solid #667eea;
+      }
+
+      .user-info-item {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        margin-bottom: 0.75rem;
+        font-size: 0.95rem;
+      }
+
+      .user-info-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .user-info-label {
+        font-weight: 600;
+        color: #2d3748;
+      }
+
+      .user-info-value {
+        color: #4a5568;
+      }
+
+      /* Invoice Container */
+      .invoice-container {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      }
+
+      .invoice-item {
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+      }
+
+      .invoice-item:last-child {
+        border-bottom: none;
+      }
+
+      .invoice-item:hover {
+        background: #f8f9fa;
+      }
+
+      .invoice-header {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr auto;
+        gap: 1.5rem;
+        margin-bottom: 1rem;
+        align-items: center;
+      }
+
+      .invoice-header-item {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .invoice-header-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #718096;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.25rem;
+      }
+
+      .invoice-header-value {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #2d3748;
+      }
+
+      .invoice-date {
+        font-size: 0.9rem;
+      }
+
+      .invoice-id {
+        background: #f0f4ff;
+        color: #667eea;
+        padding: 0.25rem 0.75rem;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.8rem;
+      }
+
+      .invoice-price {
+        font-size: 1.25rem;
+        color: #22863a;
+        font-weight: 700;
+      }
+
+      .invoice-details {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e2e8f0;
+      }
+
+      .items-table {
+        width: 100%;
+        margin-bottom: 0.5rem;
+      }
+
+      .items-table thead th {
+        background: #f8f9fa;
+        padding: 0.75rem;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-align: left;
+        border-bottom: 2px solid #e2e8f0;
+        color: #495057;
+      }
+
+      .items-table tbody td {
+        padding: 0.75rem;
+        font-size: 0.9rem;
+        color: #4a5568;
+      }
+
+      .items-table tbody tr:hover {
+        background: #f8f9fa;
+      }
+
+      .book-info {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .book-image {
+        width: 50px;
+        height: 70px;
+        border-radius: 4px;
+        object-fit: cover;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        background: #e2e8f0;
+      }
+
+      .book-details h5 {
+        margin: 0 0 0.25rem 0;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #2d3748;
+      }
+
+      .book-details p {
+        margin: 0;
+        font-size: 0.8rem;
+        color: #718096;
+      }
+
+      .quantity-badge {
+        background: #edf2f7;
+        color: #2d3748;
+        padding: 0.35rem 0.75rem;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-align: center;
+        min-width: 40px;
+      }
+
+      /* Empty State */
+      .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #718096;
+      }
+
+      .empty-state-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+      }
+
+      .empty-state h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+      }
+
+      .empty-state-btn {
+        display: inline-block;
+        margin-top: 1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+
+      .empty-state-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      }
+
+      /* Back Button */
+      .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+      }
+
+      .back-btn:hover {
+        color: #764ba2;
+        gap: 0.75rem;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .page-header h1 {
+          font-size: 1.75rem;
+        }
+
+        .invoice-header {
+          grid-template-columns: 1fr;
+          gap: 0.75rem;
+        }
+
+        .items-table {
+          font-size: 0.8rem;
+        }
+
+        .book-image {
+          width: 40px;
+          height: 60px;
+        }
+
+        .items-table thead th {
+          padding: 0.5rem;
+        }
+
+        .items-table tbody td {
+          padding: 0.5rem;
+        }
+      }
+
+      /* Animation */
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .page-header,
+      .user-info-card,
+      .invoice-container {
+        animation: slideUp 0.5s ease-out;
+      }
+    </style>
+  </head>
+  <body class="d-flex flex-column h-100">
+    <th:block th:replace="~{layout::header}"></th:block>
+
+    <div class="container" style="flex: 1;">
+      <!-- Back Button -->
+      <a href="/books" class="back-btn">← Back to Books</a>
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <h1>📋 Purchase History</h1>
+        <p>View all your book purchases and order details</p>
+      </div>
+
+      <!-- User Info Card -->
+      <div class="user-info-card">
+        <div class="user-info-item">
+          <div class="user-info-label">Username:</div>
+          <div class="user-info-value" th:text="${user.username}"></div>
+        </div>
+        <div class="user-info-item">
+          <div class="user-info-label">Email:</div>
+          <div class="user-info-value" th:text="${user.email}"></div>
+        </div>
+        <div class="user-info-item">
+          <div class="user-info-label">Phone:</div>
+          <div class="user-info-value" th:text="${user.phone}"></div>
+        </div>
+      </div>
+
+      <!-- Invoices Section -->
+      <th:block th:if="${not #lists.isEmpty(invoices)}">
+        <div class="invoice-container">
+          <th:block th:each="invoice, stat : ${invoices}">
+            <div class="invoice-item">
+              <!-- Invoice Header -->
+              <div class="invoice-header">
+                <div class="invoice-header-item">
+                  <span class="invoice-header-label">Invoice ID</span>
+                  <span class="invoice-id" th:text="'#' + ${invoice.id}"></span>
+                </div>
+                <div class="invoice-header-item">
+                  <span class="invoice-header-label">Date</span>
+                  <span class="invoice-header-value invoice-date" th:text="${#dates.format(invoice.invoiceDate, 'dd/MM/yyyy HH:mm')}"></span>
+                </div>
+                <div class="invoice-header-item">
+                  <span class="invoice-header-label">Total Amount</span>
+                  <span class="invoice-price" th:text="'$' + ${#numbers.formatDecimal(invoice.price, 1, 2)}"></span>
+                </div>
+                <div class="invoice-header-item">
+                  <span class="invoice-header-label">Items</span>
+                  <span class="invoice-header-value" th:text="${invoice.itemInvoices.size()} + ' book(s)'"></span>
+                </div>
+              </div>
+
+              <!-- Invoice Details -->
+              <div class="invoice-details">
+                <table class="items-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 40%;">Book</th>
+                      <th style="width: 20%;">Price</th>
+                      <th style="width: 20%;">Quantity</th>
+                      <th style="width: 20%;">Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="item : ${invoice.itemInvoices}">
+                      <td>
+                        <div class="book-info">
+                          <img 
+                            th:if="${item.book.image}" 
+                            th:src="${item.book.image}" 
+                            alt="${item.book.title}" 
+                            class="book-image"
+                          />
+                          <img 
+                            th:unless="${item.book.image}" 
+                            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Crect fill='%23e2e8f0' width='100' height='140'/%3E%3Ctext x='50' y='70' text-anchor='middle' dy='.3em' fill='%23a0aec0' font-size='12'%3ENo Image%3C/text%3E%3C/svg%3E" 
+                            alt="No image" 
+                            class="book-image"
+                          />
+                          <div class="book-details">
+                            <h5 th:text="${item.book.title}"></h5>
+                            <p th:text="'by ' + ${item.book.author}"></p>
+                          </div>
+                        </div>
+                      </td>
+                      <td th:text="'$' + ${#numbers.formatDecimal(item.book.price, 1, 2)}"></td>
+                      <td>
+                        <div class="quantity-badge" th:text="${item.quantity}"></div>
+                      </td>
+                      <td th:text="'$' + ${#numbers.formatDecimal(item.book.price * item.quantity, 1, 2)}"></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </th:block>
+        </div>
+      </th:block>
+
+      <!-- Empty State -->
+      <th:block th:if="${#lists.isEmpty(invoices)}">
+        <div class="empty-state">
+          <div class="empty-state-icon">📭</div>
+          <h3>No Purchase History</h3>
+          <p>You haven't made any purchases yet. Start exploring our book collection!</p>
+          <a href="/books" class="empty-state-btn">Browse Books</a>
+        </div>
+      </th:block>
+    </div>
+
+    <th:block th:replace="~{layout::footer}"></th:block>
+  </body>
+</html>

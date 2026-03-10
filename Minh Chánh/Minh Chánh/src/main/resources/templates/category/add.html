@@ -1,0 +1,400 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Add Category</title>
+    <th:block th:replace="layout :: link-css"></th:block>
+    <th:block th:replace="layout :: custom-css"></th:block>
+    <style>
+      /* Form Container */
+      .form-container {
+        max-width: 600px;
+        margin: 2rem auto;
+        background: white;
+        padding: 2.5rem;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      }
+      
+      /* Form Header */
+      .form-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 3px solid #f0f0f0;
+      }
+      
+      .form-header h1 {
+        color: #2d3748;
+        font-weight: 700;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      
+      .form-header p {
+        color: #718096;
+        font-size: 0.95rem;
+        margin: 0;
+      }
+      
+      .form-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 2.5rem;
+        box-shadow: 0 8px 16px rgba(240, 147, 251, 0.3);
+      }
+      
+      /* Form Group */
+      .form-group {
+        margin-bottom: 2rem;
+      }
+      
+      .form-label {
+        display: block;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+      }
+      
+      .required-indicator {
+        color: #e53e3e;
+        margin-left: 0.25rem;
+        font-weight: 700;
+      }
+      
+      /* Form Control */
+      .form-control {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background-color: #f8f9fa;
+      }
+      
+      .form-control:focus {
+        outline: none;
+        border-color: #f5576c;
+        background-color: white;
+        box-shadow: 0 0 0 4px rgba(245, 87, 108, 0.1);
+        transform: translateY(-1px);
+      }
+      
+      .form-control::placeholder {
+        color: #a0aec0;
+      }
+      
+      /* Input hint */
+      .input-hint {
+        font-size: 0.8rem;
+        color: #718096;
+        margin-top: 0.35rem;
+        display: block;
+      }
+      
+      /* Info Panel */
+      .info-panel {
+        background: linear-gradient(135deg, #ffeef8 0%, #fff5f7 100%);
+        border-left: 4px solid #f5576c;
+        padding: 1rem 1.25rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+      }
+      
+      .info-panel .info-title {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      
+      .info-panel ul {
+        margin: 0;
+        padding-left: 1.25rem;
+        color: #4a5568;
+        font-size: 0.85rem;
+      }
+      
+      .info-panel li {
+        margin: 0.25rem 0;
+      }
+      
+      /* Button Container */
+      .btn-container {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 2px solid #f0f0f0;
+      }
+      
+      .btn {
+        flex: 1;
+        padding: 0.875rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+      
+      .btn-primary {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(245, 87, 108, 0.3);
+      }
+      
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+        color: white;
+      }
+      
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+      
+      .btn-secondary {
+        background: white;
+        color: #4a5568;
+        border: 2px solid #e2e8f0;
+      }
+      
+      .btn-secondary:hover {
+        background-color: #f7fafc;
+        border-color: #cbd5e0;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        color: #4a5568;
+      }
+      
+      /* Examples Section */
+      .examples-section {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-top: 0.5rem;
+      }
+      
+      .examples-title {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+      }
+      
+      .example-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      
+      .example-tag {
+        background: white;
+        color: #4a5568;
+        padding: 0.35rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        border: 1px solid #e2e8f0;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      
+      .example-tag:hover {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border-color: transparent;
+        transform: translateY(-2px);
+      }
+      
+      /* Responsive */
+      @media (max-width: 768px) {
+        .form-container {
+          padding: 1.5rem;
+          margin: 1rem;
+        }
+        
+        .form-header h1 {
+          font-size: 1.5rem;
+        }
+        
+        .form-icon {
+          width: 70px;
+          height: 70px;
+          font-size: 2rem;
+        }
+        
+        .btn-container {
+          flex-direction: column-reverse;
+        }
+      }
+      
+      /* Animation */
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      
+      .form-container {
+        animation: slideUp 0.5s ease-out;
+      }
+      
+      /* Character counter */
+      .char-counter {
+        font-size: 0.8rem;
+        color: #718096;
+        text-align: right;
+        margin-top: 0.35rem;
+      }
+      
+      .char-counter.warning {
+        color: #f59e0b;
+      }
+      
+      .char-counter.danger {
+        color: #e53e3e;
+      }
+    </style>
+  </head>
+  <body>
+    <th:block th:replace="layout :: header"></th:block>
+
+    <div class="container mt-4">
+      <div class="form-container">
+        <!-- Form Header -->
+        <div class="form-header">
+          <div class="form-icon">📂</div>
+          <h1>Thêm Thể Loại Mới</h1>
+          <p>Tạo thể loại mới để phân loại sách hiệu quả hơn</p>
+        </div>
+
+        <!-- Info Panel -->
+        <div class="info-panel">
+          <div class="info-title">💡 Hướng Dẫn</div>
+          <ul>
+            <li>Tên thể loại nên ngắn gọn và dễ hiểu</li>
+            <li>Sử dụng chữ hoa cho các từ quan trọng</li>
+            <li>Tránh trùng lặp với các thể loại đã có</li>
+            <li>Tối đa 50 ký tự</li>
+          </ul>
+        </div>
+
+        <!-- Form -->
+        <form
+          th:action="@{/categories/add}"
+          th:object="${category}"
+          method="post"
+        >
+          <!-- Category Name Field -->
+          <div class="form-group">
+            <label for="name" class="form-label">
+              Tên Thể Loại
+              <span class="required-indicator">*</span>
+            </label>
+            <input
+              type="text"
+              class="form-control"
+              id="name"
+              th:field="*{name}"
+              placeholder="Ví dụ: Văn Học Việt Nam, Khoa Học Viễn Tưởng, Kinh Tế..."
+              required
+              maxlength="50"
+              oninput="updateCharCounter(this)"
+            />
+            <small class="input-hint">Nhập tên thể loại sách bạn muốn thêm</small>
+            <div class="char-counter" id="charCounter">0 / 50 ký tự</div>
+          </div>
+
+          <!-- Examples Section -->
+          <div class="examples-section">
+            <div class="examples-title">📌 Ví dụ các thể loại phổ biến (nhấp để chọn):</div>
+            <div class="example-tags">
+              <span class="example-tag" onclick="fillExample('Văn Học Việt Nam')">Văn Học Việt Nam</span>
+              <span class="example-tag" onclick="fillExample('Văn Học Nước Ngoài')">Văn Học Nước Ngoài</span>
+              <span class="example-tag" onclick="fillExample('Tiểu Thuyết')">Tiểu Thuyết</span>
+              <span class="example-tag" onclick="fillExample('Khoa Học Viễn Tưởng')">Khoa Học Viễn Tưởng</span>
+              <span class="example-tag" onclick="fillExample('Kinh Tế')">Kinh Tế</span>
+              <span class="example-tag" onclick="fillExample('Kỹ Năng Sống')">Kỹ Năng Sống</span>
+              <span class="example-tag" onclick="fillExample('Thiếu Nhi')">Thiếu Nhi</span>
+              <span class="example-tag" onclick="fillExample('Lịch Sử')">Lịch Sử</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="btn-container">
+            <a href="/categories" class="btn btn-secondary">
+              ← Hủy
+            </a>
+            <button type="submit" class="btn btn-primary">
+              💾 Lưu Thể Loại
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <th:block th:replace="layout :: footer"></th:block>
+    
+    <script>
+      // Fill example into input
+      function fillExample(text) {
+        const input = document.getElementById('name');
+        input.value = text;
+        input.focus();
+        updateCharCounter(input);
+      }
+      
+      // Update character counter
+      function updateCharCounter(input) {
+        const counter = document.getElementById('charCounter');
+        const length = input.value.length;
+        const maxLength = 50;
+        
+        counter.textContent = length + ' / ' + maxLength + ' ký tự';
+        
+        // Update counter color based on length
+        counter.classList.remove('warning', 'danger');
+        if (length > 40) {
+          counter.classList.add('warning');
+        }
+        if (length >= 50) {
+          counter.classList.add('danger');
+        }
+      }
+      
+      // Initialize counter on page load
+      document.addEventListener('DOMContentLoaded', function() {
+        const input = document.getElementById('name');
+        updateCharCounter(input);
+      });
+    </script>
+  </body>
+</html>

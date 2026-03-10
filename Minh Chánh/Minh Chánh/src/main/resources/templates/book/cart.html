@@ -1,0 +1,422 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shopping Cart</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+    <style>
+      /* Page Header */
+      .cart-header {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+      }
+      
+      .cart-header h1 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 2.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        justify-content: center;
+      }
+      
+      .cart-badge {
+        background: rgba(255, 255, 255, 0.3);
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-size: 1rem;
+        font-weight: 600;
+      }
+      
+      /* Cart Container */
+      .cart-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        margin-bottom: 2rem;
+      }
+      
+      /* Table Styling */
+      .cart-table {
+        margin: 0;
+      }
+      
+      .cart-table thead {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      }
+      
+      .cart-table thead th {
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        padding: 1.25rem 1rem;
+        border: none;
+        color: #495057;
+      }
+      
+      .cart-table tbody tr {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid #e9ecef;
+      }
+      
+      .cart-table tbody tr:hover {
+        background-color: #f8f9fa;
+        transform: scale(1.01);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+      
+      .cart-table tbody td {
+        vertical-align: middle;
+        padding: 1.25rem 1rem;
+      }
+      
+      /* Book Info */
+      .book-id {
+        font-weight: 700;
+        color: #4facfe;
+        font-size: 1rem;
+      }
+      
+      .book-name {
+        font-weight: 600;
+        color: #2d3748;
+        font-size: 1rem;
+      }
+      
+      .book-price {
+        font-weight: 700;
+        color: #059669;
+        font-size: 1.1rem;
+      }
+      
+      .item-total {
+        font-weight: 700;
+        color: #2d3748;
+        font-size: 1.15rem;
+      }
+      
+      /* Quantity Input */
+      .quantity-container {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      
+      .quantity-input {
+        width: 80px;
+        padding: 0.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+      }
+      
+      .quantity-input:focus {
+        outline: none;
+        border-color: #4facfe;
+        box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+      }
+      
+      .quantity-input::-webkit-inner-spin-button,
+      .quantity-input::-webkit-outer-spin-button {
+        opacity: 1;
+      }
+      
+      /* Buttons */
+      .btn {
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 0.65rem 1.5rem;
+        transition: all 0.3s ease;
+        border: none;
+        font-size: 0.95rem;
+      }
+      
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+      
+      .btn-danger {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+      }
+      
+      .btn-success {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        color: white;
+        font-size: 1.1rem;
+        padding: 0.85rem 2.5rem;
+      }
+      
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        font-size: 1rem;
+        padding: 0.75rem 2rem;
+      }
+      
+      /* Summary Section */
+      .cart-summary {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+      
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 2px dashed #cbd5e0;
+      }
+      
+      .summary-label {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2d3748;
+      }
+      
+      .summary-total {
+        font-size: 2rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      
+      /* Action Buttons Container */
+      .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 1.5rem;
+      }
+      
+      /* Empty Cart State */
+      .empty-cart {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        margin: 2rem auto;
+        max-width: 600px;
+      }
+      
+      .empty-cart-icon {
+        font-size: 6rem;
+        margin-bottom: 1.5rem;
+        opacity: 0.5;
+      }
+      
+      .empty-cart h3 {
+        color: #2d3748;
+        font-weight: 700;
+        font-size: 2rem;
+        margin-bottom: 1rem;
+      }
+      
+      .empty-cart p {
+        color: #718096;
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+      }
+      
+      /* Responsive */
+      @media (max-width: 768px) {
+        .cart-header h1 {
+          font-size: 1.75rem;
+          flex-direction: column;
+        }
+        
+        .cart-table {
+          font-size: 0.85rem;
+        }
+        
+        .cart-table thead {
+          display: none;
+        }
+        
+        .cart-table tbody tr {
+          display: block;
+          margin-bottom: 1rem;
+          border: 1px solid #e2e8f0;
+          border-radius: 8px;
+          padding: 1rem;
+        }
+        
+        .cart-table tbody td {
+          display: flex;
+          justify-content: space-between;
+          padding: 0.5rem 0;
+          border: none;
+        }
+        
+        .cart-table tbody td::before {
+          content: attr(data-label);
+          font-weight: 700;
+          color: #4a5568;
+        }
+        
+        .action-buttons {
+          flex-direction: column;
+        }
+        
+        .btn {
+          width: 100%;
+        }
+        
+        .summary-total {
+          font-size: 1.5rem;
+        }
+      }
+      
+      /* Animation */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      
+      .cart-container,
+      .cart-summary,
+      .empty-cart {
+        animation: fadeIn 0.5s ease-out;
+      }
+      
+      /* Item count badge */
+      .items-count {
+        background: rgba(255, 255, 255, 0.25);
+        padding: 0.35rem 0.85rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    
+    <!-- Cart with Items -->
+    <div class="container" th:if="${not #lists.isEmpty(cart.cartItems)}">
+      <!-- Page Header -->
+      <div class="cart-header">
+        <div class="container-fluid">
+          <h1>
+            🛒 Shopping Cart
+            <span class="items-count" th:text="${cart.cartItems.size()} + ' items'"></span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Cart Items Table -->
+      <div class="cart-container">
+        <table class="table cart-table">
+          <thead>
+            <tr>
+              <th scope="col">Book ID</th>
+              <th scope="col">Book Name</th>
+              <th scope="col">Quantity</th>
+              <th scope="col">Unit Price</th>
+              <th scope="col">Total</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="item : ${cart.cartItems}">
+              <td data-label="Book ID">
+                <span class="book-id" th:text="'#' + ${item.getBookId()}"></span>
+              </td>
+              <td data-label="Book Name">
+                <span class="book-name" th:text="${item.getBookName()}"></span>
+              </td>
+              <td data-label="Quantity">
+                <div class="quantity-container">
+                  <input
+                    type="number"
+                    min="1"
+                    th:value="${item.getQuantity()}"
+                    th:attr="data-id=${item.getBookId()}"
+                    class="form-control quantity quantity-input"
+                  />
+                </div>
+              </td>
+              <td data-label="Price">
+                <span class="book-price" th:text="'$' + ${item.getPrice()}"></span>
+              </td>
+              <td data-label="Total">
+                <span class="item-total" th:text="'$' + ${item.getPrice() * item.getQuantity()}"></span>
+              </td>
+              <td data-label="Action">
+                <a
+                  class="btn btn-danger"
+                  th:href="@{/cart/removeFromCart/{id}(id=${item.getBookId()})}"
+                  onclick="return confirm('Remove this item from cart?');"
+                >
+                  🗑️ Remove
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Cart Summary -->
+      <div class="cart-summary">
+        <div class="summary-row">
+          <span class="summary-label">💰 Total Amount:</span>
+          <span class="summary-total" th:text="'$' + ${totalPrice}"></span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <a class="btn btn-danger" th:href="@{/cart/clearCart}" onclick="return confirm('Clear all items from cart?');">
+          🗑️ Clear Cart
+        </a>
+        <a class="btn btn-success"
+   th:href="@{/cart/checkout}"
+   onclick="return confirm('Bạn có chắc muốn xác nhận thanh toán đơn hàng này không?');">
+    ✅ Proceed to Checkout
+</a>
+
+
+      </div>
+    </div>
+
+    <!-- Empty Cart State -->
+    <div class="container" th:if="${#lists.isEmpty(cart.cartItems)}">
+      <div class="empty-cart">
+        <div class="empty-cart-icon">🛒</div>
+        <h3>Your Cart is Empty</h3>
+        <p>Looks like you haven't added any books yet.<br>Start shopping to fill up your cart!</p>
+        <a class="btn btn-primary" href="/books">
+          📚 Browse Books
+        </a>
+      </div>
+    </div>
+
+    <th:block th:replace="~{layout::footer}"></th:block>
+    <script th:src="@{/js/cart.js}"></script>
+  </body>
+</html>

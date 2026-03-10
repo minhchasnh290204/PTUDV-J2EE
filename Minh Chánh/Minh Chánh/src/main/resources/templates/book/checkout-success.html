@@ -1,0 +1,111 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment Successful</title>
+
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+
+    <style>
+        .success-wrapper{
+            min-height: 70vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+        }
+
+        .success-card{
+            background:#fff;
+            padding:3rem;
+            border-radius:16px;
+            box-shadow:0 10px 30px rgba(0,0,0,0.1);
+            text-align:center;
+            max-width:650px;
+            animation:fadeIn 0.6s ease-in-out;
+        }
+
+        .success-icon{
+            font-size:90px;
+            color:#22c55e;
+            margin-bottom:1rem;
+        }
+
+        .success-title{
+            font-size:2.4rem;
+            font-weight:700;
+            margin-bottom:1rem;
+            color:#1f2937;
+        }
+
+        .success-text{
+            font-size:1.1rem;
+            color:#6b7280;
+            margin-bottom:1.2rem;
+        }
+
+        .order-info{
+            background:#f9fafb;
+            border-radius:12px;
+            padding:1.5rem;
+            margin:1.5rem 0;
+            text-align:left;
+        }
+
+        .order-info p{
+            margin:0.5rem 0;
+            font-weight:600;
+        }
+
+        .btn-home{
+            margin-top:1.5rem;
+            padding:0.8rem 2.5rem;
+            font-weight:600;
+            border-radius:8px;
+            background:linear-gradient(135deg,#4facfe 0%,#00f2fe 100%);
+            color:white;
+            text-decoration:none;
+            display:inline-block;
+        }
+
+        @keyframes fadeIn{
+            from{opacity:0; transform:translateY(25px);}
+            to{opacity:1; transform:translateY(0);}
+        }
+    </style>
+</head>
+<body>
+
+<th:block th:replace="~{layout::header}"></th:block>
+
+<div class="container success-wrapper">
+    <div class="success-card">
+
+        <div class="success-icon">✅</div>
+
+        <div class="success-title">
+            Thanh toán thành công!
+        </div>
+
+        <div class="success-text">
+            Cảm ơn bạn đã mua sách tại cửa hàng.<br>
+            Đơn hàng của bạn đã được ghi nhận.
+        </div>
+
+        <div class="order-info">
+            <p>🧾 Mã đơn hàng: <span th:text="${orderId}"></span></p>
+            <p>🕒 Thời gian: <span th:text="${time}"></span></p>
+            <p>💰 Tổng tiền: <span th:text="'$' + ${totalPrice}"></span></p>
+        </div>
+
+        <a href="/books" class="btn-home">
+            Tiếp tục mua sắm
+        </a>
+
+    </div>
+</div>
+
+<th:block th:replace="~{layout::footer}"></th:block>
+
+</body>
+</html>

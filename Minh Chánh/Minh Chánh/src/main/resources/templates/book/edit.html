@@ -1,0 +1,467 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+    <title>Edit Book</title>
+    <style>
+      /* Modern Form Styling */
+      .form-container {
+        max-width: 700px;
+        margin: 2rem auto;
+        background: white;
+        padding: 2.5rem;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      }
+      
+      .form-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 3px solid #f0f0f0;
+      }
+      
+      .form-header h1 {
+        color: #2d3748;
+        font-weight: 700;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      
+      .form-header .book-id-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 0.35rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-top: 0.5rem;
+      }
+      
+      .form-header p {
+        color: #718096;
+        font-size: 0.95rem;
+        margin: 0.5rem 0 0 0;
+      }
+      
+      .form-group {
+        margin-bottom: 1.75rem;
+      }
+      
+      .form-label {
+        display: block;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+      }
+      
+      .required-indicator {
+        color: #e53e3e;
+        margin-left: 0.25rem;
+        font-weight: 700;
+      }
+      
+      .form-control {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background-color: #f8f9fa;
+      }
+      
+      .form-control:focus {
+        outline: none;
+        border-color: #f5576c;
+        background-color: white;
+        box-shadow: 0 0 0 4px rgba(245, 87, 108, 0.1);
+        transform: translateY(-1px);
+      }
+      
+      .form-control::placeholder {
+        color: #a0aec0;
+      }
+      
+      select.form-control {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23f5576c' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        padding-right: 2.5rem;
+      }
+      
+      .error-message {
+        display: block;
+        color: #e53e3e;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        font-weight: 500;
+      }
+      
+      .form-control.error {
+        border-color: #e53e3e;
+        background-color: #fff5f5;
+      }
+      
+      .input-hint {
+        font-size: 0.8rem;
+        color: #718096;
+        margin-top: 0.35rem;
+        display: block;
+      }
+      
+      .btn-container {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 2px solid #f0f0f0;
+      }
+      
+      .btn {
+        flex: 1;
+        padding: 0.875rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+      
+      .btn-primary {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(245, 87, 108, 0.3);
+      }
+      
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+      }
+      
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+      
+      .btn-secondary {
+        background: white;
+        color: #4a5568;
+        border: 2px solid #e2e8f0;
+      }
+      
+      .btn-secondary:hover {
+        background-color: #f7fafc;
+        border-color: #cbd5e0;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+      
+      .btn-danger {
+        background: linear-gradient(135deg, #fc6767 0%, #ec008c 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(236, 0, 140, 0.3);
+      }
+      
+      .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(236, 0, 140, 0.4);
+      }
+      
+      /* Info Panel */
+      .info-panel {
+        background: linear-gradient(135deg, #ffeef8 0%, #fff5f7 100%);
+        border-left: 4px solid #f5576c;
+        padding: 1rem 1.25rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+      }
+      
+      .info-panel .info-title {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.25rem;
+        font-size: 0.9rem;
+      }
+      
+      .info-panel .info-text {
+        color: #4a5568;
+        font-size: 0.85rem;
+        margin: 0;
+      }
+      
+      /* Responsive */
+      @media (max-width: 768px) {
+        .form-container {
+          padding: 1.5rem;
+          margin: 1rem;
+        }
+        
+        .form-header h1 {
+          font-size: 1.5rem;
+        }
+        
+        .btn-container {
+          flex-direction: column-reverse;
+        }
+      }
+      
+      /* Animation for form appearance */
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      
+      .form-container {
+        animation: slideUp 0.5s ease-out;
+      }
+      
+      /* Field modified indicator */
+      .form-control:not(:placeholder-shown) {
+        border-color: #cbd5e0;
+      }
+      
+      .form-control:valid:not(:placeholder-shown) {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='%2338a169' d='M13.5 2l-7.5 7.5-3.5-3.5-1.5 1.5 5 5 9-9z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        padding-right: 2.5rem;
+      }
+    </style>
+    <script>
+      function previewImage(event) {
+        const file = event.target.files[0];
+        const preview = document.getElementById('imagePreview');
+        const previewImg = document.getElementById('previewImg');
+        const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+        
+        if (file) {
+          // Validate file size
+          if (file.size > MAX_FILE_SIZE) {
+            alert('File size is ' + (file.size / (1024 * 1024)).toFixed(2) + ' MB. Maximum allowed is 2MB.');
+            event.target.value = '';
+            preview.classList.remove('show');
+            return;
+          }
+          
+          // Validate file type
+          const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+          if (!allowedTypes.includes(file.type)) {
+            alert('Invalid file type. Allowed: JPG, PNG, GIF, WebP');
+            event.target.value = '';
+            preview.classList.remove('show');
+            return;
+          }
+          
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            preview.classList.add('show');
+          }
+          reader.readAsDataURL(file);
+        } else {
+          preview.classList.remove('show');
+        }
+      }
+    </script>
+    <style>
+      /* Image Preview Styling */
+      #imagePreview {
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 2px dashed #e2e8f0;
+        display: none;
+      }
+
+      #imagePreview.show {
+        display: block;
+      }
+
+      #previewImg {
+        max-width: 100%;
+        max-height: 300px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+    </style>
+  </head>
+  <body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    
+    <div class="container">
+      <div class="form-container">
+        <!-- Form Header -->
+        <div class="form-header">
+          <h1>✏️ Edit Book</h1>
+          <div class="book-id-badge" th:if="${book.id}">
+            Book ID: <span th:text="${book.id}"></span>
+          </div>
+          <p>Update the book details below</p>
+        </div>
+
+        <!-- Info Panel -->
+        <div class="info-panel">
+          <div class="info-title">💡 Editing Mode</div>
+          <p class="info-text">
+            You are currently editing an existing book. Make your changes and click "Save Changes" to update.
+          </p>
+        </div>
+
+        <!-- Form -->
+        <form th:action="@{/books/edit}" th:object="${book}" method="post" enctype="multipart/form-data">
+          <input type="hidden" th:field="*{id}" />
+          
+          <!-- Title Field -->
+          <div class="form-group">
+            <label class="form-label" for="title">
+              Book Title
+              <span class="required-indicator">*</span>
+            </label>
+            <input
+              class="form-control"
+              type="text"
+              th:field="*{title}"
+              th:classappend="${#fields.hasErrors('title')} ? 'error'"
+              id="title"
+              placeholder="Enter book title"
+              required
+              autofocus
+            />
+            <span
+              class="error-message"
+              th:if="${#fields.hasErrors('title')}"
+              th:errors="*{title}"
+            ></span>
+          </div>
+
+          <!-- Author Field -->
+          <div class="form-group">
+            <label class="form-label" for="author">
+              Author
+            </label>
+            <input
+              class="form-control"
+              type="text"
+              th:field="*{author}"
+              th:classappend="${#fields.hasErrors('author')} ? 'error'"
+              id="author"
+              placeholder="Enter author name"
+            />
+            <span
+              class="error-message"
+              th:if="${#fields.hasErrors('author')}"
+              th:errors="*{author}"
+            ></span>
+          </div>
+
+          <!-- Price Field -->
+          <div class="form-group">
+            <label class="form-label" for="price">
+              Price
+              <span class="required-indicator">*</span>
+            </label>
+            <input
+              class="form-control"
+              type="text"
+              th:field="*{price}"
+              th:classappend="${#fields.hasErrors('price')} ? 'error'"
+              id="price"
+              placeholder="Enter price"
+              required
+            />
+            <small class="input-hint">Enter price in USD (e.g., 19.99)</small>
+            <span
+              class="error-message"
+              th:if="${#fields.hasErrors('price')}"
+              th:errors="*{price}"
+            ></span>
+          </div>
+
+          <!-- Image Field -->
+          <div class="form-group">
+            <label class="form-label" for="imageFile">
+              Book Image
+            </label>
+            <input
+              class="form-control"
+              type="file"
+              id="imageFile"
+              name="imageFile"
+              accept="image/jpeg,image/png,image/gif,image/webp"
+              onchange="previewImage(event)"
+            />
+            <small class="input-hint">📷 Supported: JPG, PNG, GIF, WebP (Max 2MB). Leave empty to keep current image.</small>
+            <div id="imagePreview" th:classappend="${book.image != null and book.image != ''} ? 'show'" style="margin-top: 1rem; text-align: center;">
+              <img id="previewImg" th:if="${book.image}" th:src="${book.image}" style="max-width: 100%; max-height: 300px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);" />
+            </div>
+          </div>
+
+          <!-- Category Field -->
+          <div class="form-group">
+            <label class="form-label" for="category">
+              Category
+              <span class="required-indicator">*</span>
+            </label>
+            <select 
+              class="form-control" 
+              id="category" 
+              name="category.id"
+              th:classappend="${#fields.hasErrors('category')} ? 'error'"
+              required
+            >
+              <option value="">-- Select a Category --</option>
+              <option
+                th:each="category : ${categories}"
+                th:value="${category.getId()}"
+                th:text="${category.getName()}"
+                th:selected="${category.getId() == book.category.getId()}"
+              ></option>
+            </select>
+            <span
+              class="error-message"
+              th:if="${#fields.hasErrors('category')}"
+              th:errors="*{category}"
+            ></span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="btn-container">
+            <a th:href="@{/books}" class="btn btn-secondary">
+              ← Cancel
+            </a>
+            <button type="submit" class="btn btn-primary">
+              💾 Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <th:block th:replace="~{layout::footer}"></th:block>
+  </body>
+</html>
